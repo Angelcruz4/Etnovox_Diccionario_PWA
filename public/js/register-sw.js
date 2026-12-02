@@ -1,22 +1,26 @@
 (() => {
   const NOTICE_ID = 'etnovox-connection-notice';
+  const NOTICE_DURATION = 5000;
   let reconnecting = false;
   let reloadScheduled = false;
+  let noticeTimer;
 
   function getNotice() {
-    let notice = document.getElementById(NOTICE_ID);
-    if (notice) {
-      return notice;
+    let notice = document.getElementById(NOTICE_ID)
+      || document.querySelector('.offline-connection-notice');
+    if (!notice) {
+      notice = document.createElement('div');
+      notice.setAttribute('role', 'status');
+      notice.setAttribute('aria-live', 'assertive');
+      document.body.append(notice);
     }
 
-    notice = document.createElement('div');
     notice.id = NOTICE_ID;
-    notice.setAttribute('role', 'status');
-    notice.setAttribute('aria-live', 'assertive');
     Object.assign(notice.style, {
       position: 'fixed',
       top: '12px',
       left: '50%',
+      margin: '0',
       zIndex: '2147483647',
       width: 'max-content',
       maxWidth: 'calc(100% - 32px)',
@@ -30,7 +34,6 @@
       textAlign: 'center',
       transform: 'translateX(-50%)'
     });
-    document.body.append(notice);
     return notice;
   }
 
@@ -38,6 +41,10 @@
     const notice = getNotice();
     notice.textContent = message;
     notice.hidden = false;
+    window.clearTimeout(noticeTimer);
+    noticeTimer = window.setTimeout(() => {
+      notice.hidden = true;
+    }, NOTICE_DURATION);
   }
 
   function delay(milliseconds) {
@@ -120,7 +127,10 @@
 
   window.addEventListener('online', recoverConnection);
 
-  if (!navigator.onLine) {
+  const offlinePageNotice = document.querySelector('.offline-connection-notice');
+  if (offlinePageNotice) {
+    showNotice(offlinePageNotice.textContent.trim());
+  } else if (!navigator.onLine) {
     document.addEventListener('DOMContentLoaded', () => {
       showNotice('No tienes conexión a internet. Puedes seguir usando el diccionario guardado en este dispositivo.');
     }, { once: true });
