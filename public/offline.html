@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Diccionario sin conexión | EtnoVox</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #202124;
+      background: #f7f8fa;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    main {
+      width: min(100% - 2rem, 52rem);
+      margin: 0 auto;
+      padding: 2rem 0;
+    }
+
+    h1 { margin-bottom: .5rem; }
+    .notice { color: #555; }
+
+    .search {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 1rem 0;
+      padding: .8rem 1rem;
+      border: 1px solid #b8bec8;
+      border-radius: .6rem;
+      font: inherit;
+    }
+
+    #dictionaryResults {
+      display: grid;
+      gap: .75rem;
+    }
+
+    .entry {
+      padding: 1rem;
+      border: 1px solid #e0e3e8;
+      border-radius: .6rem;
+      background: #fff;
+    }
+
+    .entry p { margin: .25rem 0; }
+
+    .actions {
+      display: flex;
+      gap: .75rem;
+      margin: 1.5rem 0;
+    }
+
+    .actions a,
+    .actions button {
+      padding: .65rem .9rem;
+      border: 1px solid #777;
+      border-radius: .5rem;
+      color: inherit;
+      background: #fff;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .suggestion-form {
+      display: grid;
+      gap: .6rem;
+      margin: 1.5rem 0;
+      padding: 1rem;
+      border: 1px solid #e0e3e8;
+      border-radius: .6rem;
+      background: #fff;
+    }
+
+    .suggestion-form input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: .65rem;
+      border: 1px solid #b8bec8;
+      border-radius: .4rem;
+      font: inherit;
+    }
+
+    .suggestion-form button,
+    .suggestion-remove {
+      justify-self: start;
+      padding: .65rem .9rem;
+      border: 1px solid #777;
+      border-radius: .5rem;
+      color: inherit;
+      background: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #suggestionQueueList { padding-left: 1.25rem; }
+  </style>
+</head>
+<body>
+  <main id="offlineDictionary">
+    <h1>EtnoVox está sin conexión</h1>
+    <p class="notice">Puedes consultar y buscar las palabras guardadas la última vez que abriste el diccionario con internet.</p>
+    <label for="offlineSearch">Buscar en el diccionario</label>
+    <input class="search" id="offlineSearch" type="search" autocomplete="off" placeholder="Escribe una palabra en español o tzeltal">
+    <p id="offlineStatus" role="status">Cargando el diccionario guardado…</p>
+    <section id="dictionaryResults" aria-live="polite"></section>
+    <section aria-labelledby="suggestionTitle">
+      <h2 id="suggestionTitle">¿Conoces otra sugerencia? Añádela</h2>
+      <p>La sugerencia se guardará en este dispositivo y se enviará cuando vuelva la conexión.</p>
+      <form id="dictionarySuggestionForm" class="suggestion-form" data-endpoint="/dictionary/suggestions">
+        <label for="suggestionTseltal">Palabra en tzeltal</label>
+        <input id="suggestionTseltal" name="tseltal" type="text" maxlength="150" required autocomplete="off">
+        <label for="suggestionSpanish">Traducción al español</label>
+        <input id="suggestionSpanish" name="espanol" type="text" maxlength="150" required autocomplete="off">
+        <button type="submit" id="suggestionSubmit">Guardar sugerencia</button>
+        <p id="suggestionStatus" role="status" aria-live="polite"></p>
+      </form>
+      <div id="suggestionQueue" hidden>
+        <h3>Sugerencias pendientes en este dispositivo</h3>
+        <ul id="suggestionQueueList"></ul>
+      </div>
+    </section>
+    <div class="actions">
+      <button type="button" id="retryConnection">Reintentar conexión</button>
+      <a href="/">Inicio</a>
+    </div>
+  </main>
+  <script src="/js/offline-dictionary.js" defer></script>
+</body>
+</html>
