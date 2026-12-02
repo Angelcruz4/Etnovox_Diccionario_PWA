@@ -10,6 +10,7 @@
 
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <script src="{{ asset('js/register-sw.js') }}" defer></script>
+    <script src="{{ asset('js/offline-dictionary.js') }}" defer></script>
 
     <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">

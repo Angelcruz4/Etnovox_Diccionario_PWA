@@ -97,6 +97,17 @@
             .replace(/[\u0300-\u036f]/g, '');
     }
 
+    function normalizeStoredEntry(entry) {
+        const espanol = entry.espanol || entry.spanish || '';
+        const tseltal = entry.tseltal || '';
+
+        return {
+            espanol,
+            tseltal,
+            search: normalize(`${espanol} ${tseltal}`)
+        };
+    }
+
     async function cacheRenderedDictionary() {
         const grid = document.getElementById('dictionaryGrid');
         if (!grid) {
@@ -119,7 +130,8 @@
             return;
         }
 
-        const currentEntries = await getFromStore(DICTIONARY_STORE, SNAPSHOT_KEY) || [];
+        const currentEntries = (await getFromStore(DICTIONARY_STORE, SNAPSHOT_KEY) || [])
+            .map(normalizeStoredEntry);
         const existingIndex = currentEntries.findIndex((item) => normalize(item.tseltal) === normalize(entry.tseltal));
         const newEntry = {
             espanol: entry.espanol,
@@ -188,7 +200,8 @@
     }
 
     async function readDictionary() {
-        return await getFromStore(DICTIONARY_STORE, SNAPSHOT_KEY) || [];
+        return (await getFromStore(DICTIONARY_STORE, SNAPSHOT_KEY) || [])
+            .map(normalizeStoredEntry);
     }
 
     async function getQueuedSuggestions() {
@@ -453,6 +466,7 @@
         const input = document.getElementById('offlineSearch');
         const status = document.getElementById('offlineStatus');
         const results = document.getElementById('dictionaryResults');
+        const emptyState = document.getElementById('offlineEmpty');
         const retryButton = document.getElementById('retryConnection');
 
         if (!input || !status || !results) {
@@ -475,17 +489,29 @@
                 const card = document.createElement('article');
                 const spanish = document.createElement('p');
                 const tzeltal = document.createElement('p');
+                const spanishValue = document.createElement('span');
+                const tzeltalValue = document.createElement('span');
                 const spanishLabel = document.createElement('strong');
                 const tzeltalLabel = document.createElement('strong');
 
-                card.className = 'entry';
+                card.className = 'offline-entry';
+                spanishLabel.className = 'offline-word-label';
+                tzeltalLabel.className = 'offline-word-label';
+                spanishValue.className = 'offline-word';
+                tzeltalValue.className = 'offline-word offline-word-tzeltal';
                 spanishLabel.textContent = 'Español: ';
                 tzeltalLabel.textContent = 'Tzeltal: ';
-                spanish.append(spanishLabel, document.createTextNode(entry.espanol));
-                tzeltal.append(tzeltalLabel, document.createTextNode(entry.tseltal));
+                spanishValue.textContent = entry.espanol;
+                tzeltalValue.textContent = entry.tseltal;
+                spanish.append(spanishLabel, spanishValue);
+                tzeltal.append(tzeltalLabel, tzeltalValue);
                 card.append(spanish, tzeltal);
                 results.append(card);
             });
+
+            if (emptyState) {
+                emptyState.hidden = matchingEntries.length > 0;
+            }
 
             if (entries.length > 0) {
                 status.textContent = matchingEntries.length === 0
@@ -520,7 +546,9 @@
         }
     });
 
-    window.addEventListener('online', flushQueue);
+    window.addEventListener('etnovox:connection-restored', (event) => {
+        event.detail?.waitUntil(flushQueue());
+    });
 
     navigator.serviceWorker?.addEventListener('message', async (event) => {
         if (event.data?.type === 'etnovox-suggestion-synced') {

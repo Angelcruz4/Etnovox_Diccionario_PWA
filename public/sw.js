@@ -1,4 +1,4 @@
-const CACHE_NAME = 'etnovox-static-v3';
+const CACHE_NAME = 'etnovox-static-v4';
 const OFFLINE_URL = '/offline.html';
 const DATABASE_NAME = 'etnovox-offline';
 const DATABASE_VERSION = 2;
@@ -8,7 +8,11 @@ const SNAPSHOT_KEY = 'latest';
 const SUGGESTION_SYNC_TAG = 'etnovox-suggestions-sync';
 const OFFLINE_ASSETS = [
     OFFLINE_URL,
-    '/js/offline-dictionary.js'
+    '/js/offline-dictionary.js',
+    '/js/register-sw.js',
+    '/css/style.css',
+    '/css/offline-dictionary.css',
+    '/img/Icono_Aplicacion.png'
 ];
 const STATIC_PATHS = [
     /^\/css\//,
@@ -176,7 +180,16 @@ async function completeQueuedSuggestion(id, entry) {
             if (entry?.tseltal && entry?.espanol) {
                 const request = dictionary.get(SNAPSHOT_KEY);
                 request.onsuccess = () => {
-                    const entries = request.result || [];
+                    const entries = (request.result || []).map((item) => {
+                        const espanol = item.espanol || item.spanish || '';
+                        const tseltal = item.tseltal || '';
+
+                        return {
+                            espanol,
+                            tseltal,
+                            search: normalizeDictionaryText(`${espanol} ${tseltal}`)
+                        };
+                    });
                     const normalized = normalizeDictionaryText(entry.tseltal);
                     const index = entries.findIndex((item) => normalizeDictionaryText(item.tseltal) === normalized);
                     const newEntry = {

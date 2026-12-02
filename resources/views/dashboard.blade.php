@@ -603,6 +603,5 @@ SCRIPT
 
     });
 </script>
-<script src="{{ asset('js/offline-dictionary.js') }}" defer></script>
 
 @endsection
