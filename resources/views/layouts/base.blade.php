@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#ffffff">
     <title>@yield('title', 'EtnoVox')</title>
 
+    <!-- Manifest.json -->
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <script src="{{ asset('js/register-sw.js') }}" defer></script>
     <script src="{{ asset('js/offline-dictionary.js') }}" defer></script>
